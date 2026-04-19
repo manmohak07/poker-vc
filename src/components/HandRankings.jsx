@@ -133,7 +133,11 @@ function MiniCard({ rank, suit, red }) {
   );
 }
 
-export default function HandRankings() {
+export default function HandRankings({ half }) {
+  const displayRankings = half === 'top' 
+    ? RANKINGS.slice(0, 5) 
+    : RANKINGS.slice(5, 10);
+
   return (
     <div className="hand-rankings">
       <div className="rankings-header">
@@ -141,10 +145,11 @@ export default function HandRankings() {
         <h2>Hand Rankings</h2>
         <span>♠</span>
       </div>
-      <p className="rankings-subtitle">Strongest to weakest</p>
+      {half === 'top' && <p className="rankings-subtitle">Strongest hands</p>}
+      {half === 'bottom' && <p className="rankings-subtitle">Weaker hands</p>}
 
       <div className="rankings-list">
-        {RANKINGS.map((hand) => (
+        {displayRankings.map((hand) => (
           <div key={hand.rank} className="ranking-item">
             <div className="ranking-header">
               <div className="ranking-badge">{hand.rank + 1}</div>

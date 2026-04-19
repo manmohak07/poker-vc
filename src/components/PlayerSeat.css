@@ -9,23 +9,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   position: relative;
 }
 
 .avatar-wrap {
-  width: 64px;
-  height: 64px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid rgba(184, 134, 11, 0.4);
+  border: 3px solid rgba(184, 134, 11, 0.4);
   background: rgba(0,0,0,0.4);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .avatar-glow {
   border-color: #b8860b;
-  box-shadow: 0 0 16px rgba(184, 134, 11, 0.7), 0 0 32px rgba(184, 134, 11, 0.3);
+  box-shadow: 0 0 20px rgba(184, 134, 11, 0.7), 0 0 40px rgba(184, 134, 11, 0.3);
 }
 
 .player-seat.folded .avatar-wrap {
@@ -37,48 +37,74 @@
   text-align: center;
   background: rgba(0,0,0,0.65);
   border: 1px solid rgba(184,134,11,0.2);
-  border-radius: 8px;
-  padding: 4px 10px;
-  min-width: 90px;
+  border-radius: 10px;
+  padding: 6px 14px;
+  min-width: 110px;
   backdrop-filter: blur(4px);
 }
 
 .player-name {
   font-family: 'Playfair Display', serif;
-  font-size: 12px;
+  font-size: 15px;
   color: #e8d5a0;
   font-weight: 600;
   letter-spacing: 0.5px;
 }
 
 .player-style {
-  font-size: 9px;
+  font-size: 10px;
   color: #888;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .player-chips {
   font-family: 'Courier New', monospace;
-  font-size: 13px;
+  font-size: 16px;
   color: #b8860b;
   font-weight: 700;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .action-bubble {
   position: absolute;
-  top: -30px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 24px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   letter-spacing: 0.3px;
   animation: popIn 0.2s ease;
+}
+
+/* Position action bubbles based on player position */
+/* Bottom player (You) - show above */
+.position-0 .action-bubble {
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Left player (Viktor) - show to the right */
+.position-1 .action-bubble {
+  top: 50%;
+  left: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+
+/* Top player (Aria) - show below to avoid header overlap */
+.position-2 .action-bubble {
+  bottom: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Right player (Blaze) - show to the left */
+.position-3 .action-bubble {
+  top: 50%;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
 }
 
 @keyframes popIn {
@@ -93,8 +119,8 @@
 
 .player-cards {
   display: flex;
-  gap: 3px;
-  margin-top: 2px;
+  gap: 4px;
+  margin-top: 3px;
 }
 
 .folded-overlay {
@@ -104,42 +130,42 @@
   transform: translateX(-50%);
   background: rgba(139,38,53,0.85);
   color: #ff9999;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 2px;
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: 3px 10px;
+  border-radius: 5px;
   pointer-events: none;
 }
 
 .dealer-chip {
   position: absolute;
-  bottom: -8px;
-  right: -8px;
-  width: 22px;
-  height: 22px;
+  bottom: -10px;
+  right: -10px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: #b8860b;
   color: #0d1f12;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 2px solid #0d1f12;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
 }
 
 .turn-indicator {
   position: absolute;
-  bottom: -16px;
+  bottom: -20px;
   left: 50%;
   transform: translateX(-50%);
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: #b8860b;
-  box-shadow: 0 0 8px #b8860b;
+  box-shadow: 0 0 10px #b8860b;
   animation: pulse 1s ease infinite;
 }
 

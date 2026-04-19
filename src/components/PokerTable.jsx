@@ -180,7 +180,13 @@ export default function PokerTable() {
           </div>
         )}
 
-        {!isHumanTurn && !roundOver && (
+        {humanPlayer.folded && !roundOver && (
+          <div className="folded-panel">
+            <div className="folded-text">You folded. Watching other players...</div>
+          </div>
+        )}
+
+        {!isHumanTurn && !roundOver && !humanPlayer.folded && (
           <div className="waiting-panel">
             <div className="waiting-dots">
               <span /><span /><span />

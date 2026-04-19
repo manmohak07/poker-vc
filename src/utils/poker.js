@@ -203,6 +203,6 @@ export function initPlayers(names) {
     isHuman: i === 0,
     personality: personalities[i - 1] || null,
     action: null,
-    isDealer: i === names.length - 1,
+    isDealer: false,
   }));
 }

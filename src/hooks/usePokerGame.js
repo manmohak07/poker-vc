@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from 'react';
 import {
-  createDeck, initPlayers, botDecision, determineWinners, HAND_NAMES, bestHand
+  createDeck, initPlayers, botDecision, determineWinners
 } from '../utils/poker';
 
 const PLAYER_NAMES = ['You', 'Viktor', 'Aria', 'Blaze'];
@@ -22,6 +22,7 @@ function nextActiveIndex(players, from) {
 export function usePokerGame() {
   const [gameState, setGameState] = useState(null);
   const [log, setLog] = useState([]);
+  const [dealerIdx, setDealerIdx] = useState(0);
   const timeoutRef = useRef(null);
 
   const addLog = (msg) => setLog(prev => [msg, ...prev].slice(0, 8));
@@ -33,12 +34,24 @@ export function usePokerGame() {
     // Deal 2 cards each
     for (let i = 0; i < 2; i++) for (const p of players) p.cards.push(deck.pop());
 
-    // Blinds
-    const sbIdx = 1, bbIdx = 2;
+    // Calculate blind positions relative to dealer
+    const sbIdx = (dealerIdx + 1) % players.length;
+    const bbIdx = (dealerIdx + 2) % players.length;
+    
+    // Set dealer button and initialize actedInStreet
+    players.forEach((p, idx) => {
+      p.isDealer = (idx === dealerIdx);
+      p.actedInStreet = false;
+    });
+    
+    // Post blinds
     players[sbIdx].chips -= SMALL_BLIND;
     players[sbIdx].currentBet = SMALL_BLIND;
     players[bbIdx].chips -= BIG_BLIND;
     players[bbIdx].currentBet = BIG_BLIND;
+
+    // First to act in preflop is UTG (after BB)
+    const firstActive = (bbIdx + 1) % players.length;
 
     const state = {
       players,
@@ -47,24 +60,28 @@ export function usePokerGame() {
       pot: SMALL_BLIND + BIG_BLIND,
       currentBet: BIG_BLIND,
       stage: 'preflop',
-      activePlayer: 3, // UTG (after BB)
-      dealerIdx: 0,
+      activePlayer: firstActive,
+      dealerIdx: dealerIdx,
+      smallBlindIdx: sbIdx,
+      bigBlindIdx: bbIdx,
       bigBlind: BIG_BLIND,
       roundOver: false,
       winners: null,
       message: '',
-      humanAction: null,
     };
 
     setGameState(state);
     setLog([]);
-    addLog('🃏 New hand dealt. Blinds posted.');
+    addLog(`🃏 New hand dealt. ${players[sbIdx].name} posts SB $${SMALL_BLIND}, ${players[bbIdx].name} posts BB $${BIG_BLIND}`);
+
+    // Move dealer button for next hand
+    setDealerIdx((dealerIdx + 1) % players.length);
 
     // If first active is bot, run it
-    if (players[3].isHuman === false) {
-      setTimeout(() => runBotTurn(state), 1200);
+    if (players[firstActive].isHuman === false) {
+      setTimeout(() => runBotTurn(state), 2000);
     }
-  }, []);
+  }, [dealerIdx]);
 
   const runBotTurn = useCallback((state) => {
     setGameState(prev => {
@@ -101,7 +118,7 @@ export function usePokerGame() {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       timeoutRef.current = setTimeout(() => {
         runBotTurn(state);
-      }, 1000 + Math.random() * 700);
+      }, 2000);
     }
   }, [runBotTurn]);
 
@@ -113,9 +130,12 @@ export function usePokerGame() {
 function applyAction(state, playerIdx, decision, addLog) {
   const players = state.players.map(p => ({ ...p }));
   const p = players[playerIdx];
-  let { pot, currentBet, communityCards, deck, stage } = state;
+  let { pot, currentBet, communityCards, deck } = state;
 
   let actionLabel = '';
+
+  // Mark that this player has acted in this street
+  p.actedInStreet = true;
 
   if (decision.action === 'fold') {
     p.folded = true;
@@ -132,21 +152,25 @@ function applyAction(state, playerIdx, decision, addLog) {
     p.action = `Call $${toCall}`;
     actionLabel = `${p.name} calls $${toCall}`;
   } else if (decision.action === 'raise') {
-    const totalBet = p.currentBet + decision.amount;
     const actual = Math.min(decision.amount, p.chips);
     p.chips -= actual;
     p.currentBet += actual;
     pot += actual;
     currentBet = Math.max(currentBet, p.currentBet);
-    p.action = `Raise $${actual}`;
-    actionLabel = `${p.name} raises $${actual}`;
+    // Reset actedInStreet for all other players since they need to respond to the raise
+    players.forEach((pl, idx) => {
+      if (idx !== playerIdx && !pl.folded) {
+        pl.actedInStreet = false;
+      }
+    });
+    p.action = `Raise to $${p.currentBet}`;
+    actionLabel = `${p.name} raises to $${p.currentBet}`;
   }
 
   addLog(actionLabel);
 
   // Check if round of betting is over
   const activePlayers = players.filter(pl => !pl.folded && pl.chips > 0);
-  const allCalled = activePlayers.every(pl => pl.currentBet === currentBet || pl.chips === 0);
   const notFolded = players.filter(pl => !pl.folded);
 
   // If only 1 player left
@@ -158,7 +182,16 @@ function applyAction(state, playerIdx, decision, addLog) {
 
   const nextIdx = nextActiveIndex(players, playerIdx);
 
-  if (allCalled || activePlayers.length <= 1) {
+  // Street is complete when ALL active players have:
+  // 1. Acted in this street (actedInStreet === true)
+  // 2. Matched the current bet (or are all-in)
+  const streetComplete = activePlayers.every(pl => {
+    const hasActed = pl.actedInStreet === true;
+    const isCurrentWithBet = pl.currentBet === currentBet || pl.chips === 0;
+    return hasActed && isCurrentWithBet;
+  });
+
+  if (streetComplete || activePlayers.length <= 1) {
     // Advance stage
     return advanceStage({ ...state, players, pot, currentBet, communityCards, deck }, addLog);
   }
@@ -167,12 +200,12 @@ function applyAction(state, playerIdx, decision, addLog) {
 }
 
 function advanceStage(state, addLog) {
-  let { stage, deck, communityCards, players } = state;
+  let { stage, deck, communityCards, players, smallBlindIdx } = state;
   const stageIdx = STAGES.indexOf(stage);
   const nextStage = STAGES[stageIdx + 1] || 'showdown';
 
-  // Reset bets for new street
-  const resetPlayers = players.map(p => ({ ...p, currentBet: 0, action: null }));
+  // Reset bets and actedInStreet for new street
+  const resetPlayers = players.map(p => ({ ...p, currentBet: 0, action: null, actedInStreet: false }));
   let newCommunity = [...communityCards];
   let newDeck = [...deck];
 
@@ -192,8 +225,8 @@ function advanceStage(state, addLog) {
     return doShowdown({ ...state, players: resetPlayers, communityCards: newCommunity, deck: newDeck, stage: nextStage }, addLog);
   }
 
-  // First active after dealer
-  const firstActive = nextActiveIndex(resetPlayers, state.dealerIdx);
+  // For flop/turn/river, first to act is small blind (or next active after SB)
+  const firstActive = nextActiveIndex(resetPlayers, smallBlindIdx - 1);
 
   return {
     ...state,
