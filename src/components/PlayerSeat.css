@@ -1,0 +1,149 @@
+.player-seat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+
+/* Table positions (will be set via inline style in PokerTable) */
+.seat-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+
+.avatar-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(184, 134, 11, 0.4);
+  background: rgba(0,0,0,0.4);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.avatar-glow {
+  border-color: #b8860b;
+  box-shadow: 0 0 16px rgba(184, 134, 11, 0.7), 0 0 32px rgba(184, 134, 11, 0.3);
+}
+
+.player-seat.folded .avatar-wrap {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.player-info {
+  text-align: center;
+  background: rgba(0,0,0,0.65);
+  border: 1px solid rgba(184,134,11,0.2);
+  border-radius: 8px;
+  padding: 4px 10px;
+  min-width: 90px;
+  backdrop-filter: blur(4px);
+}
+
+.player-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 12px;
+  color: #e8d5a0;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.player-style {
+  font-size: 9px;
+  color: #888;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.player-chips {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: #b8860b;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.action-bubble {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  animation: popIn 0.2s ease;
+}
+
+@keyframes popIn {
+  from { transform: translateX(-50%) scale(0.8); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+.action-fold { background: #5a1a1a; color: #ff6b6b; border: 1px solid #8b2635; }
+.action-call { background: #1a3a5a; color: #6bb8ff; border: 1px solid #1a6b9a; }
+.action-check { background: #1a3a1a; color: #6bff6b; border: 1px solid #1a6b1a; }
+.action-raise { background: #3a2a0a; color: #ffcc44; border: 1px solid #b8860b; }
+
+.player-cards {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.folded-overlay {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(139,38,53,0.85);
+  color: #ff9999;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.dealer-chip {
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #b8860b;
+  color: #0d1f12;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0d1f12;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+
+.turn-indicator {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b8860b;
+  box-shadow: 0 0 8px #b8860b;
+  animation: pulse 1s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+  50% { opacity: 0.5; transform: translateX(-50%) scale(1.4); }
+}

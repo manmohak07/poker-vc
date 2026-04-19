@@ -1,0 +1,120 @@
+.hand-rankings {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.rankings-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #b8860b;
+  font-size: 18px;
+}
+
+.rankings-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: #e8d5a0;
+  margin: 0;
+}
+
+.rankings-subtitle {
+  text-align: center;
+  font-size: 11px;
+  color: rgba(184,134,11,0.5);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+
+.rankings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ranking-item {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(184,134,11,0.12);
+  border-radius: 8px;
+  padding: 8px 10px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ranking-item:hover {
+  border-color: rgba(184,134,11,0.35);
+  background: rgba(0,0,0,0.45);
+}
+
+.ranking-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ranking-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(184,134,11,0.15);
+  border: 1px solid rgba(184,134,11,0.3);
+  color: #b8860b;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ranking-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  color: #e8d5a0;
+  font-weight: 600;
+}
+
+.ranking-cards {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 5px;
+}
+
+.mini-card {
+  width: 28px;
+  height: 40px;
+  border-radius: 4px;
+  background: #faf7f0;
+  border: 1px solid rgba(0,0,0,0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  line-height: 1;
+  gap: 1px;
+}
+
+.mini-card.red { color: #c0392b; }
+.mini-card.black { color: #1a1a2e; }
+
+.mini-rank {
+  font-family: 'Playfair Display', serif;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mini-suit {
+  font-size: 9px;
+}
+
+.ranking-desc {
+  font-size: 10px;
+  color: rgba(184,134,11,0.55);
+  line-height: 1.4;
+}
